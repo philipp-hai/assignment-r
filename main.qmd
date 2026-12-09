@@ -151,8 +151,104 @@ ggplotly(grafik2)
 Grafik 3
 
 ```{r}
+#| echo: false
+#| warning: false
+#| fig-width: 8
+#| fig-height: 8
+#| column: page
+# Festlegen der Breite und Höhe der Grafik in Zoll
+# Mit column: page die Darstellung der Grafik über die normale Textspalte des HTML-Dokuments hinaus ermöglichen
+
+# Entwicklung des Grünflächenanteils deutscher Städte über die Jahre
+
+# Erstellen eines separaten Objekts mit den relevanten Daten
+
+germanCities <- urban_green_clean |>
+  filter(country == "Germany") |> 
+  select(year, cityName, ShareOfGreenArea)
+
+#Erstellen der Grafik als "graphic3"
+
+graphic3 <- germanCities |> 
+  ggplot(aes(year ,ShareOfGreenArea , color = cityName)) +
+
+  # labs zum beschriften der Grafik
+  labs(
+    title = "<b>Entwicklung des Grünflächenanteils deutscher Städte</b>",
+    x = "Jahr",
+    y = "Grünflächenanteil (%)",
+    color = "<b>Stadt</b>"
+  ) +
+
+  # Den sichtbaren Ausschnitt des Koordinatensystems festlegen, damit alle Datenpunkte gut sichtbar sind
+  # Links von 1990 zusätzlichen Platz für die Städtenamen schaffen
+  coord_cartesian(xlim = c(1979, 2025), ylim = c(0, 35)) +
+ 
+  # Die markierten Werte auf der x-Achse mit "breaks" festlegen
+  scale_x_continuous(breaks = c(1990, 2000, 2010, 2020, 2025)) +
+  
+  # Die Datenpunkte in das Koordinatensystem bzw. die Grafik eintragen und festlegen was im Tooltip der interaktiven Plotly Grafik angezeigt wird
+  # Den Grünflächenanteil auf zwei Nachkommastellen runden, damit der Tooltip übersichtlich bleibt
+  geom_point(aes(text = paste0(
+    "<b>", cityName, "</b>",
+    "<br>Jahr: ", year,
+    "<br>Grünflächenanteil: ",
+    round(ShareOfGreenArea, 2), "%"
+  ))) +
+  
+  # Die Datenpunkte gruppiert nach den Städten in chronologischer Reihenfolge verbinden
+  geom_line(aes(group = cityName)) +
+  
+  # Ausschließlich die Datenpunkte aus dem Jahr 1990 mit dem jeweiligen Stadtnamen beschriften
+  # Mit nudge_x um 0,5 Jahre nach links verschieben, damit die Beschriftung nicht mit dem Punkt überlappt und einen sinnvollen Abstand zum Punkt hat
+  # Mit size die Schriftgröße der Beschriftung festlegen
+  geom_text(
+    data = germanCities |> filter(year == 1990),
+    aes(label = cityName),
+    nudge_x = -0.5,
+    size = 3.2
+  ) +
+
+  # das Theme festlegen
+  # theme_minimal da es die beste Übersichtlichkeit und farbliche Unterscheidbarkeit der Graphen bietet
+  theme_minimal()
+
+# ggplot-Objekt (graphic3) in eine interaktive Plotly-Grafik umwandeln
+# Für den Tooltip den vorher festgelegten Text zuweisen
+# Mit style(textposition = "middle left") die Textausrichtung der Beschriftung innerhalb der Grafik festlegen, damit die Beschriftung bündig an der linken Seite der Punkte steht
+ggplotly(graphic3, tooltip = "text") |> 
+  style(textposition = "middle left")
 
 ```
+
+
+<br>
+Interpretation:
+Die Grafik zeigt die Entwicklung des Grünflächenanteils von neun deutschen Städten über einen Zeitraum von 30 Jahren, von 1990 bis 2020.
+Nur für Halle (Saale) liegt zusätzlich ein Wert für das Jahr 2025 vor.
+
+Der höchste Grünflächenanteil im Jahr 1990 liegt bei 31,60 % und der niedrigste bei 5,27 %.
+Das ergibt eine Differenz von 26,33 Prozentpunkten.
+
+Der höchste Grünflächenanteil im Jahr 2020 liegt bei 23,23 % und der niedrigste bei 9,99 %.
+Das ergibt eine Differenz von 13,24 Prozentpunkten.
+
+Die Spannweite der Grünflächenanteile hat sich demnach innerhalb von 30 Jahren ungefähr halbiert.
+
+Es ist kein einheitlicher Aufwärts- oder Abwärtstrend zu erkennen.
+In manchen Städten sank der Grünflächenanteil, in anderen stieg er oder veränderte sich nur geringfügig.
+
+Interessant ist, dass vor allem die Städte, die 1990 einen vergleichsweise geringen Grünflächenanteil hatten, diesen bis 2020 steigern konnten.
+
+Der Grünflächenanteil von Städten, die 1990 einen vergleichsweise hohen Anteil an Grünfläche hatten, ist jedoch bis 2020 gesunken.
+
+Bei den Städten, die 1990 eher im Mittelfeld lagen, sind überwiegend geringfügige Veränderungen zu beobachten.
+
+Daraus lässt sich erkennen, dass sich die Unterschiede zwischen den Grünflächenanteilen der betrachteten Städte im Verlauf der Zeit verringert haben.
+
+Aus der Grafik lassen sich keine Ursachen für die Veränderungen ableiten.
+Ob weitere gemeinsame Merkmale der Städte die jeweiligen Entwicklungen erklären können, lässt sich anhand der vorhandenen Daten nicht beurteilen.
+
 
 #### *7.2 Verschönere die Grafiken*
 
