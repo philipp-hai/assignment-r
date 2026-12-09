@@ -250,6 +250,52 @@ Aus der Grafik lassen sich keine Ursachen für die Veränderungen ableiten.
 Ob weitere gemeinsame Merkmale der Städte die jeweiligen Entwicklungen erklären können, lässt sich anhand der vorhandenen Daten nicht beurteilen.
 
 
+Grafik 3 - Alternative (Weltregionen)
+
+```{r}
+#beschreibt die Entwicklung des durchschnittlichen Grünflächenanteils in % (ShareOfGreenArea) der Städte je UN-Weltregion von 1990 bis 2020 --> Werden die Städte mit der Zeit grüner oder "grauer"? (2025 ausgelassen, da dort nur 144 statt 1112 Städte erfasst sind und die Werte damit nicht vergleichbar wären; Region "Oceania excluding Australia and New Zealand" ausgelassen, da sie nur 2 Städte enthält und daher stark schwankt und nicht repräsentativ ist)
+
+regionen <- sort(unique(urban_green_clean$sdgRegion)) #alle 8 Regionen, damit die Farben dieselben sind wie in Grafik 1
+
+verlauf <- urban_green_clean |>  #Durchschnitt je Region und Jahr
+  filter(year <= 2020,
+         sdgRegion != "Oceania excluding Australia and New Zealand") |>
+  group_by(sdgRegion, year) |>
+  summarise(anteil = mean(ShareOfGreenArea), .groups = "drop")
+
+welt <- urban_green_clean |>  #Durchschnitt aller Städte weltweit als Vergleichslinie
+  filter(year <= 2020) |>
+  group_by(year) |>
+  summarise(anteil = mean(ShareOfGreenArea))
+
+graph3 <- ggplot(verlauf, aes(x = year, y = anteil)) +
+  geom_line(aes(color = sdgRegion), linewidth = 1) +
+  geom_point(aes(color = sdgRegion), size = 2) +
+  #geom_line, weil Entwicklung über die Zeit, Punkte markieren die erhobenen Jahre
+  geom_line(data = welt, aes(linetype = "Weltweit (alle Städte)"), color = "black", linewidth = 1) +
+
+#Prettify
+  scale_color_brewer(palette = "Paired", limits = regionen,
+                     breaks = setdiff(regionen, "Oceania excluding Australia and New Zealand")) + #gleiche Farben wie Grafik 1
+  scale_linetype_manual(values = "dashed") + #gestrichelte Weltlinie hebt sich von den Regionen ab
+  scale_x_continuous(breaks = c(1990, 2000, 2010, 2020)) + #nur die tatsächlich erhobenen Jahre
+  theme_minimal() +
+  theme(text = element_text(size = 11),
+        panel.background = element_rect(fill = "mintcream", color = NA), #wie Grafik 1
+        legend.position = "right") +
+  labs(title = "Entwicklung des Grünflächenanteils in Städten (1990–2020)",
+       subtitle = "Durchschnitt aller Städte je UN-Weltregion",
+       x = "Jahr",
+       y = "Durchschnittlicher Grünflächenanteil (%)",
+       color = "UN-Weltregion",
+       linetype = NULL)
+
+graph3
+
+#Interpretation: In fast allen Regionen nimmt der durchschnittliche Grünflächenanteil der Städte von 1990 bis 2020 ab, weltweit sinkt er von rund 15 % auf rund 10 %. Am stärksten ist der Rückgang in "Sub-Saharan Africa" (von ca. 16 % auf 7 %) und in "Eastern Asia and South-eastern Asia" (von ca. 25 % auf 14 %), also in Regionen mit schnellem Städtewachstum. "Northern America and Europe" bleibt dagegen nahezu konstant bei ca. 14 %. Die Städte werden also weltweit "grauer", vor allem dort, wo sie schnell wachsen.
+```
+
+
 #### *7.2 Verschönere die Grafiken*
 
 *2. Prettify the graphs.*
